@@ -24,6 +24,11 @@ export default function WordCard({
   onHide,
 }) {
   const reduceMotion = useReducedMotion();
+  const synonyms = Array.isArray(word.synonyms)
+    ? word.synonyms.filter((item) => typeof item === "string" && item.trim()).map((item) => item.trim())
+    : typeof word.synonyms === "string"
+      ? word.synonyms.split(",").map((item) => item.trim()).filter(Boolean)
+      : [];
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -121,6 +126,24 @@ export default function WordCard({
                   {word.meaning}
                 </p>
               </div>
+
+              {synonyms.length > 0 && (
+                <div className="mt-4 w-full max-w-lg rounded-2xl bg-white/80 p-5">
+                  <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-indigo-700">
+                    Synonyms
+                  </h3>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {synonyms.map((synonym, synonymIndex) => (
+                      <span
+                        key={`${synonym}-${synonymIndex}`}
+                        className="rounded-full bg-emerald-100 px-3 py-2 text-sm font-bold text-emerald-800"
+                      >
+                        {synonym}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-4 w-full max-w-lg rounded-2xl bg-white/70 p-5">
                 <h3 className="mb-2 text-sm font-black uppercase tracking-wider text-emerald-700">

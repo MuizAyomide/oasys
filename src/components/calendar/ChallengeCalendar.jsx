@@ -17,6 +17,8 @@ import {
   formatMonth,
 } from "../../utils/date";
 
+import { getOasysDateKey } from "../../utils/challengeDate";
+
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function ChallengeCalendar({
@@ -37,7 +39,7 @@ export default function ChallengeCalendar({
   const month = visibleMonth.getMonth();
   const days = getMonthDays(year, month);
 
-  const todayKey = toDateKey(today);
+ const todayKey = getOasysDateKey();
 
   const isCurrentMonth =
     year === today.getFullYear() &&

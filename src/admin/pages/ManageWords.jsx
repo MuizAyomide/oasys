@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
+import BulkImportWords from "../components/BulkImportWords";
 import {
   Archive,
   ArrowLeft,
@@ -14,6 +15,7 @@ import {
   Search,
   Trash2,
   X,
+  Upload,
 } from "lucide-react";
 
 import WordForm from "../components/WordForm";
@@ -41,6 +43,8 @@ export default function ManageWords() {
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const loadWords = useCallback(async () => {
     setLoading(true);
@@ -232,6 +236,7 @@ export default function ManageWords() {
           </p>
         </div>
 
+<div className=" flex justify-between gap-3">
         <button
           type="button"
           onClick={openCreateForm}
@@ -240,6 +245,16 @@ export default function ManageWords() {
           <Plus size={20} />
           Add New Word
         </button>
+
+        <button
+          type="button"
+          onClick={() => setBulkOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full border-2 border-indigo-200 bg-white px-6 py-4 font-extrabold text-indigo-700 hover:bg-indigo-50"
+        >
+          <Upload size={20} />
+          Bulk Import
+        </button>
+        </div>
       </div>
 
       {/* Vocabulary counts */}
@@ -328,6 +343,23 @@ export default function ManageWords() {
             error={formError}
           />
         </motion.section>
+      )}
+
+      {/* Bulk Import Words */}
+      {bulkOpen && (
+        <BulkImportWords
+          onClose={() => setBulkOpen(false)}
+          onComplete={async (result) => {
+            setBulkOpen(false);
+            setFormOpen(false);
+
+            await loadWords();
+
+            setNotice(
+              `${result.imported} vocabulary words imported successfully.`
+            );
+          }}
+        />
       )}
 
       {/* Vocabulary table */}

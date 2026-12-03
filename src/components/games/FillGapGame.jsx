@@ -11,13 +11,26 @@ export default function FillGapGame({
   nextLabel,
 }) {
   const word = words[index];
+  const managed = word.managedQuestions?.gap;
+
+  const options = managed
+    ? managed.options
+    : getOptions(words, index, "gap");
+
+  const correctValue = managed
+    ? managed.options[managed.correctIndex]
+    : word.word;
+
+  const prompt = managed
+    ? managed.question
+    : word.gapSentence;
 
   return (
     <ChoiceQuestion
-      heading="Which word completes the sentence?"
-      prompt={word.gapSentence}
-      options={getOptions(words, index, "gap")}
-      correctValue={word.word}
+      heading="Fill the Gap"
+      prompt={prompt}
+      options={options}
+      correctValue={correctValue}
       answer={answer}
       onAnswer={onAnswer}
       onNext={onNext}

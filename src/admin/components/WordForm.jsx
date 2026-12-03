@@ -5,6 +5,7 @@ import { Save, X } from "lucide-react";
 const emptyWord = {
   word: "",
   meaning: "",
+  synonyms: "",
   example: "",
   gapSentence: "",
   spellingHint: "",
@@ -87,6 +88,7 @@ export default function WordForm({
     setForm({
       word: initialData.word || "",
       meaning: initialData.meaning || "",
+      synonyms: initialData.synonyms || "",
       example: initialData.example || "",
       gapSentence: initialData.gapSentence || "",
       spellingHint: initialData.spellingHint || "",
@@ -163,6 +165,16 @@ export default function WordForm({
         placeholder="The curious child asked many questions."
         required
         multiline
+      />
+
+      <TextField
+        label="Synonyms (Optional)"
+        name="synonyms"
+        value={form.synonyms}
+        onChange={handleChange}
+        placeholder="Calm, Serene, Peaceful"
+        maxLength={500}
+        helper="Separate synonyms with commas. They will appear when students reveal the meaning."
       />
 
       <TextField

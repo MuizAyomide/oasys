@@ -18,8 +18,11 @@ import {
 import WordCard from "../components/words/WordCard";
 import ProgressBar from "../components/ui/ProgressBar";
 import { getDailyWords } from "../services/wordService";
-import { fromDateKey, toDateKey } from "../utils/date";
-import { getProgress } from "../utils/progress";
+import { fromDateKey } from "../utils/date";
+import { getStudentResult } from "../services/studentProgressService";
+import { getOasysDateKey } from "../utils/challengeDate";
+
+
 
 export default function DailyWords() {
   const { date } = useParams();
@@ -34,50 +37,60 @@ export default function DailyWords() {
   const [revealed, setRevealed] = useState(false);
   const [exploredIds, setExploredIds] = useState([]);
 
-  const todayKey = toDateKey(new Date());
-  const completed = getProgress()[date]?.completed === true;
-
-  const allowed =
-    fromDateKey(date) !== null &&
-    (date === todayKey || (date < todayKey && completed));
+  const todayKey = getOasysDateKey();
+  const validDate = fromDateKey(date) !== null;
+  const [completed, setCompleted] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  const allowed = validDate && date <= todayKey &&
+    (date === todayKey || completed);
 
   useEffect(() => {
     let active = true;
 
-    async function loadWords() {
-      if (!allowed) {
-        setLoading(false);
+    async function initialize() {
+      setLoading(true);
+      setError("");
+      setCompleted(false);
+      setWords([]);
+
+      if (!validDate || date > todayKey) {
+        if (active) setLoading(false);
         return;
       }
 
-      setLoading(true);
-      setError("");
-
       try {
-        const dailyWords = await getDailyWords(date);
+        // Firestore, not localStorage, decides whether the learner
+        // previously finished this date.
+        const result = await getStudentResult(date);
+        if (!active) return;
+        const finished = result?.completed === true;
+        setCompleted(finished);
 
-        if (active) {
-          setWords(dailyWords);
-          setCurrentIndex(0);
-          setRevealed(false);
-          setExploredIds([]);
-          setMode("intro");
+        // Past days are reviewable only after completion.
+        if (date < todayKey && !finished) return;
+
+        const dailyWords = await getDailyWords(date);
+        if (!active) return;
+        if (dailyWords.length !== 5) {
+          throw new Error("Exactly five words are required.");
         }
+        setWords(dailyWords);
+        setCurrentIndex(0);
+        setRevealed(false);
+        setExploredIds([]);
+        setMode("intro");
       } catch (err) {
         if (active) {
-          setError(err.message || "Unable to load words");
+          setError(err.message || "Unable to load words.");
         }
       } finally {
         if (active) setLoading(false);
       }
     }
 
-    loadWords();
-
-    return () => {
-      active = false;
-    };
-  }, [date, allowed]);
+    void initialize();
+    return () => { active = false; };
+  }, [date, todayKey, validDate, retryKey]);
 
   function revealMeaning() {
     const currentWord = words[currentIndex];
@@ -105,12 +118,12 @@ export default function DailyWords() {
   }
 
   function startChallenge() {
-    if (completed) return;
+    if (loading || error || completed || !allowed) return;
 
     navigate(`/challenge/${date}`);
   }
 
-  if (!allowed) {
+  if (!loading && !error && !allowed) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-indigo-50 px-5 text-center">
         <h1 className="text-3xl font-black text-indigo-950">
@@ -158,6 +171,10 @@ export default function DailyWords() {
         </h1>
 
         <p className="mt-3 text-slate-600">{error}</p>
+        <button type="button" onClick={() => setRetryKey((n) => n + 1)}
+          className="mt-5 rounded-full bg-indigo-600 px-6 py-3 font-bold text-white">
+          Try Again
+        </button>
 
         <Link
           to="/calendar"
@@ -256,7 +273,7 @@ export default function DailyWords() {
                   whileHover={{ y: -6 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={startChallenge}
-                  disabled={completed}
+                  disabled={completed || loading || Boolean(error)}
                   className="rounded-[2rem] bg-indigo-600 p-8 text-left text-white shadow-lg shadow-indigo-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Gamepad2 size={39} className="mb-6" />

@@ -65,14 +65,25 @@ export function normalizeAnswer(value) {
   return String(value).trim().toLocaleLowerCase("en");
 }
 
-export function isCorrectAnswer(gameType, word, answer) {
-  const expected =
-    gameType === "matching"
-      ? word.meaning
-      : word.word;
 
-  return normalizeAnswer(answer) === normalizeAnswer(expected);
+export function isCorrectAnswer(gameType, word, answer) {
+  const managed = word.managedQuestions?.[gameType];
+
+  if (managed && ["matching", "gap"].includes(gameType)) {
+    const correctValue =
+      managed.options[managed.correctIndex];
+
+    return normalizeAnswer(answer) ===
+      normalizeAnswer(correctValue);
+  }
+
+  const expected =
+    gameType === "matching" ? word.meaning : word.word;
+
+  return normalizeAnswer(answer) ===
+    normalizeAnswer(expected);
 }
+
 
 export function calculateScores(answers) {
   const scores = {};

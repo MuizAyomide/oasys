@@ -19,6 +19,7 @@ import AdminDashboard from "./admin/pages/AdminDashboard";
 import ManageWords from "./admin/pages/ManageWords";
 import DailySchedule from "./admin/pages/DailySchedule";
 import ManageQuiz from "./admin/pages/ManageQuiz";
+import AdminSettings from "./admin/pages/AdminSettings";
 
 
 // Admin components
@@ -73,10 +74,7 @@ export default function App() {
             <Route
               path="/admin/settings"
               element={
-                <AdminSectionPlaceholder
-                  title="Admin Settings"
-                  phase="Phase 5F"
-                />
+               <AdminSettings />
               }
             />
           </Route>

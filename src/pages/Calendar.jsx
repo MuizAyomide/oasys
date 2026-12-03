@@ -9,59 +9,69 @@ import {
   Sparkles,
   Star,
   Trophy,
+  ChevronDown,
 } from "lucide-react";
 
 import ChallengeCalendar from "../components/calendar/ChallengeCalendar";
+import DailyScoresChart from "../components/calendar/DailyScoresChart";
 import { formatFullDate } from "../utils/date";
 import { getProgress, getProgressStats } from "../utils/progress";
 
+
+import {
+  getStudentProgress,
+} from "../services/studentProgressService";
+
+import {
+  getOasysDateKey,
+} from "../utils/challengeDate";
+
+import { fromDateKey } from "../utils/date";
+
+
 export default function Calendar() {
-  const [today, setToday] = useState(() => new Date());
+  const [showScores, setShowScores] = useState(false);
   const [progress, setProgress] = useState(getProgress);
 
-  useEffect(() => {
-    function refreshProgress() {
-      setProgress(getProgress());
-      setToday(new Date());
-    }
 
-    window.addEventListener("storage", refreshProgress);
-    window.addEventListener(
-      "oasys-progress-updated",
-      refreshProgress
-    );
+useEffect(() => {
+  let active = true;
 
-    // Refresh when a learner returns to the tab.
-    function handleVisibility() {
-      if (document.visibilityState === "visible") {
-        refreshProgress();
+  async function loadProgress() {
+    try {
+      const savedProgress = await getStudentProgress();
+
+      if (active) {
+        setProgress(savedProgress);
       }
+    } catch (error) {
+      console.error("Unable to load Firebase progress:", error);
     }
+  }
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibility
-    );
+  loadProgress();
 
-    return () => {
-      window.removeEventListener("storage", refreshProgress);
-      window.removeEventListener(
-        "oasys-progress-updated",
-        refreshProgress
-      );
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibility
-      );
-    };
-  }, []);
+  function refresh() {
+    loadProgress();
+  }
+
+  window.addEventListener("oasys-progress-updated", refresh);
+  window.addEventListener("focus", refresh);
+
+  return () => {
+    active = false;
+    window.removeEventListener("oasys-progress-updated", refresh);
+    window.removeEventListener("focus", refresh);
+  };
+}, []);
+
 
   const stats = getProgressStats(progress);
 
   const cards = [
     {
-      title: "Days Completed",
-      value: stats.completedDays,
+      title: "Completed",
+      value:  `Day ${stats.completedDays}`,
       icon: CheckCircle2,
       color: "bg-emerald-100 text-emerald-700",
     },
@@ -124,7 +134,7 @@ export default function Calendar() {
           </p>
 
           <p className="mt-5 font-bold text-indigo-500">
-            {formatFullDate(today)}
+            {formatFullDate(fromDateKey(getOasysDateKey()))}
           </p>
         </motion.div>
 
@@ -139,32 +149,49 @@ export default function Calendar() {
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-5 rounded-3xl bg-white p-6 shadow-md shadow-indigo-100/60"
+                className="rounded-3xl bg-white shadow-md shadow-indigo-100/60"
               >
-                <div
-                  className={`rounded-2xl p-4 ${card.color}`}
-                >
-                  <Icon size={28} />
-                </div>
-
-                <div>
-                  <p className="text-3xl font-black text-indigo-950">
-                    {card.value}
-                  </p>
-
-                  <p className="text-sm font-bold text-slate-500">
-                    {card.title}
-                  </p>
-                </div>
+                {card.title === "Total Points" ? (
+                  <button
+                    type="button"
+                    aria-expanded={showScores}
+                    aria-controls="oasys-daily-scores"
+                    onClick={() => setShowScores((previous) => !previous)}
+                    className="flex w-full items-center gap-5 rounded-3xl p-6 text-left transition hover:bg-amber-50 focus-visible:outline-4 focus-visible:outline-indigo-400"
+                  >
+                    <div className={`rounded-2xl p-4 ${card.color}`}><Icon size={28} /></div>
+                    <div className="flex-1">
+                      <p className="text-3xl font-black text-indigo-950">{card.value}</p>
+                      <p className="text-sm font-bold text-slate-500">Total Points</p>
+                      <p className="mt-1 text-xs font-semibold text-indigo-600">{showScores ? "Hide daily scores" : "View daily scores"}</p>
+                    </div>
+                    <ChevronDown size={21} className={`text-indigo-600 transition-transform ${showScores ? "rotate-180" : ""}`} />
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-5 p-6">
+                    <div className={`rounded-2xl p-4 ${card.color}`}><Icon size={28} /></div>
+                    <div>
+                      <p className="text-3xl font-black text-indigo-950">{card.value}</p>
+                      <p className="text-sm font-bold text-slate-500">{card.title}</p>
+                    </div>
+                  </div>
+                )}
               </motion.div>
+
             );
           })}
         </div>
 
+        {showScores && (
+          <div id="oasys-daily-scores">
+            <DailyScoresChart progress={progress} />
+          </div>
+        )}
+
         {/* Interactive calendar */}
         <div className="mx-auto max-w-3xl">
           <ChallengeCalendar
-            today={today}
+            today={fromDateKey(getOasysDateKey())}
             progress={progress}
           />
         </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 
+
 import {
   ArrowLeft,
   BookOpen,
@@ -20,9 +21,8 @@ import FillGapGame from "../components/games/FillGapGame";
 import SpellingGame from "../components/games/SpellingGame";
 
 import { getDailyWords } from "../services/wordService";
-import { fromDateKey, toDateKey } from "../utils/date";
+import { fromDateKey } from "../utils/date";
 import {
-  getProgress,
   saveChallengeResult,
 } from "../utils/progress";
 
@@ -38,6 +38,13 @@ import {
   saveGameSession,
   clearGameSession,
 } from "../utils/challengeSession";
+import { getOasysDateKey } from "../utils/challengeDate";
+
+import {
+  saveStudentResult,
+  getStudentResult,
+} from "../services/studentProgressService";
+
 
 const gameComponents = {
   matching: MatchingGame,
@@ -71,57 +78,59 @@ export default function Challenge() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [savingResult, setSavingResult] = useState(false);
 
-  const todayKey = toDateKey(new Date());
+  const todayKey = getOasysDateKey();
   const validDate = fromDateKey(date) !== null;
-  const completed = getProgress()[date]?.completed === true;
-
-  const allowed =
-    validDate && date === todayKey && !completed;
+  const isToday = validDate && date === todayKey;
+  const [remoteCompleted, setRemoteCompleted] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  const allowed = isToday && !remoteCompleted;
 
   useEffect(() => {
     let active = true;
 
     async function initialize() {
-      if (!allowed) {
-        setLoading(false);
+      setLoading(true);
+      setError("");
+      setRemoteCompleted(false);
+      setWords([]);
+      setSession(null);
+
+      if (!isToday) {
+        if (active) setLoading(false);
         return;
       }
 
-      setLoading(true);
-      setError("");
-
       try {
-        const dailyWords = await getDailyWords(date);
-
-        if (active) {
-          if (dailyWords.length !== 5) {
-            throw new Error("Exactly five words are required.");
-          }
-
-          setWords(dailyWords);
-
-          setSession(
-            getChallengeSession(date, dailyWords)
-          );
+        // Never start a new attempt until Firestore confirms
+        // there is no saved completion for this anonymous UID/date.
+        const result = await getStudentResult(date);
+        if (!active) return;
+        if (result?.completed === true) {
+          setRemoteCompleted(true);
+          return;
         }
+
+        const dailyWords = await getDailyWords(date);
+        if (!active) return;
+        if (dailyWords.length !== 5) {
+          throw new Error("Exactly five words are required.");
+        }
+        setWords(dailyWords);
+        setSession(getChallengeSession(date, dailyWords));
       } catch (err) {
         if (active) {
-          setError(
-            err.message || "Unable to prepare the challenge."
-          );
+          setError(err.message || "Unable to prepare the challenge.");
         }
       } finally {
         if (active) setLoading(false);
       }
     }
 
-    initialize();
-
-    return () => {
-      active = false;
-    };
-  }, [date, allowed]);
+    void initialize();
+    return () => { active = false; };
+  }, [date, isToday, retryKey]);
 
   function updateSession(nextSession) {
     saveGameSession(nextSession);
@@ -129,7 +138,7 @@ export default function Challenge() {
   }
 
   function submitAnswer(value) {
-    if (!session) return;
+    if (!session || savingResult || loading || remoteCompleted) return;
 
     const { gameIndex, wordIndex } = session.cursor;
     const gameType = GAME_TYPES[gameIndex];
@@ -165,7 +174,7 @@ export default function Challenge() {
   }
 
   function nextQuestion() {
-    if (!session) return;
+    if (!session || savingResult || loading || remoteCompleted) return;
 
     const { gameIndex, wordIndex } = session.cursor;
     const gameType = GAME_TYPES[gameIndex];
@@ -198,63 +207,76 @@ export default function Challenge() {
       return;
     }
 
-    finishChallenge();
+    void finishChallenge();
   }
 
-  function finishChallenge() {
-    if (!session) return;
 
-    if (!isChallengeFinished(session.answers)) {
-      return;
-    }
-
-    if (getProgress()[date]?.completed) {
-      navigate(`/results/${date}`, { replace: true });
-      return;
-    }
-
-    const scores = calculateScores(session.answers);
-
-    try {
-      saveChallengeResult(date, scores.total, {
-  matching: scores.matching,
-  gap: scores.gap,
-  spelling: scores.spelling,
-});
-      clearGameSession(date);
-
-      navigate(`/results/${date}`, {
-        replace: true,
-      });
-    } catch (err) {
-      setError(
-        err.message || "Unable to save your results."
-      );
-    }
+async function finishChallenge() {
+  if (!session || !isChallengeFinished(session.answers)) {
+    return;
   }
 
-  if (!allowed) {
+  if (savingResult) return;
+
+  setSavingResult(true);
+  setError("");
+
+  try {
+    const previous = await getStudentResult(date);
+
+    if (!previous) {
+      const scores = calculateScores(session.answers);
+      await saveStudentResult(date, scores);
+    }
+
+    // Load the saved result instead of blindly trusting
+    // the latest local score.
+    const saved = await getStudentResult(date);
+
+    if (!saved?.completed) {
+      throw new Error("The completed result was not found.");
+    }
+
+    saveChallengeResult(date, saved.score, saved.gameScores);
+
+    clearGameSession(date);
+
+    navigate(`/results/${date}`, {
+      replace: true,
+    });
+  } catch (err) {
+    console.error("Unable to finish challenge:", err);
+    setError(
+      err.message || "Unable to save the challenge result."
+    );
+  } finally {
+    setSavingResult(false);
+  }
+}
+
+
+  if (!loading && !error && !allowed) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-indigo-50 px-5 text-center">
         <Trophy size={52} className="mb-5 text-indigo-600" />
 
         <h1 className="text-3xl font-black text-indigo-950">
-          {completed
+          {remoteCompleted
             ? "Challenge Already Completed"
             : "Challenge Unavailable"}
         </h1>
 
         <p className="mt-4 max-w-md text-slate-600">
-          {completed
+          {remoteCompleted
             ? "You've already completed this day's challenge. Your results are saved."
             : "Only today's challenge is available to play."}
         </p>
 
         <Link
-          to={completed ? `/results/${date}` : "/calendar"}
+          to={remoteCompleted ? `/results/${date}` : "/calendar"}
           className="mt-7 rounded-full bg-indigo-600 px-7 py-4 font-bold text-white"
         >
-          {completed ? "View My Results" : "Back to Calendar"}
+          {remoteCompleted ? "View My Results" : "Back to Calendar"}
         </Link>
       </main>
     );
@@ -281,6 +303,10 @@ export default function Challenge() {
         </h1>
 
         <p className="mt-4 text-slate-600">{error}</p>
+        <button type="button" onClick={() => setRetryKey((n) => n + 1)}
+          className="mt-5 rounded-full bg-indigo-600 px-6 py-3 font-bold text-white">
+          Try Again
+        </button>
 
         <Link
           to="/calendar"
