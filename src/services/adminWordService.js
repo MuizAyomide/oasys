@@ -254,7 +254,8 @@ export async function bulkImportWords(rows) {
       throw new Error(
         `${imported} words were saved before the import stopped. ` +
         `Original error: ${error.message}. ` +
-        `Refresh Manage Words before retrying.`
+        `Refresh Manage Words before retrying.`,
+        { cause: error }
       );
     }
   }

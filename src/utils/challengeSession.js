@@ -1,11 +1,20 @@
 
 import { GAME_TYPES } from "./gameLogic";
 
-const PREFIX = "oasys_game_session_v1_";
+const PREFIX = "oasys_game_session_v2_";
 
-export function createChallengeSession(date, words) {
+function getStorageKey(date, studentUid) {
+  if (!studentUid) {
+    throw new Error("A logged-in student is required.");
+  }
+
+  return `${PREFIX}${studentUid}_${date}`;
+}
+
+export function createChallengeSession(date, words, studentUid) {
   return {
     date,
+    studentUid,
     wordIds: words.map((word) => word.id),
     cursor: {
       gameIndex: 0,
@@ -19,17 +28,25 @@ export function createChallengeSession(date, words) {
   };
 }
 
-export function getChallengeSession(date, words) {
-  const fresh = createChallengeSession(date, words);
+export function getChallengeSession(date, words, studentUid) {
+  const fresh = createChallengeSession(
+    date,
+    words,
+    studentUid
+  );
 
   try {
-    const raw = localStorage.getItem(PREFIX + date);
+    const raw = localStorage.getItem(
+      getStorageKey(date, studentUid)
+    );
+
     if (!raw) return fresh;
 
     const saved = JSON.parse(raw);
 
     if (
       saved.date !== date ||
+      saved.studentUid !== studentUid ||
       JSON.stringify(saved.wordIds) !==
         JSON.stringify(fresh.wordIds)
     ) {
@@ -45,8 +62,10 @@ export function getChallengeSession(date, words) {
         entries.every(
           (answer) =>
             answer === null ||
-            (typeof answer?.value === "string" &&
-              typeof answer?.correct === "boolean")
+            (
+              typeof answer?.value === "string" &&
+              typeof answer?.correct === "boolean"
+            )
         )
       );
     });
@@ -61,7 +80,9 @@ export function getChallengeSession(date, words) {
       wordIndex >= 0 &&
       wordIndex < 5;
 
-    if (!validAnswers || !validCursor) return fresh;
+    if (!validAnswers || !validCursor) {
+      return fresh;
+    }
 
     return saved;
   } catch {
@@ -71,11 +92,13 @@ export function getChallengeSession(date, words) {
 
 export function saveGameSession(session) {
   localStorage.setItem(
-    PREFIX + session.date,
+    getStorageKey(session.date, session.studentUid),
     JSON.stringify(session)
   );
 }
 
-export function clearGameSession(date) {
-  localStorage.removeItem(PREFIX + date);
+export function clearGameSession(date, studentUid) {
+  localStorage.removeItem(
+    getStorageKey(date, studentUid)
+  );
 }

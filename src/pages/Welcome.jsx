@@ -76,7 +76,7 @@ export default function Welcome() {
 
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Link
-                  to="/calendar"
+                  to="/register"
                   className="group flex w-full items-center justify-center gap-3 rounded-full bg-indigo-600 px-9 py-5 text-lg font-extrabold text-white shadow-xl shadow-indigo-200 transition hover:-translate-y-1 hover:bg-indigo-700 sm:w-auto"
                 >
                   Start Today's Adventure
@@ -185,7 +185,7 @@ export default function Welcome() {
           </p>
 
           <Link
-            to="/calendar"
+              to="/register"
             className="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-9 py-4 text-lg font-extrabold text-indigo-700 transition hover:scale-105"
           >
             Let's Play

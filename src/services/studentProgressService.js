@@ -15,7 +15,46 @@ import {
   studentDb,
 } from "../firebase/studentFirebase";
 
+function validateDateKey(dateKey) {
+  return (
+    typeof dateKey === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(dateKey)
+  );
+}
+
+function validateScores(scores) {
+  if (!scores || typeof scores !== "object") {
+    throw new Error("Invalid challenge scores.");
+  }
+
+  const values = [
+    scores.matching,
+    scores.gap,
+    scores.spelling,
+  ];
+
+  if (
+    values.some(
+      (value) =>
+        !Number.isInteger(value) ||
+        value < 0 ||
+        value > 5
+    ) ||
+    !Number.isInteger(scores.total) ||
+    scores.total < 0 ||
+    scores.total > 15 ||
+    values.reduce((sum, value) => sum + value, 0) !==
+      scores.total
+  ) {
+    throw new Error("Invalid challenge score.");
+  }
+}
+
 export async function getStudentResult(dateKey) {
+  if (!validateDateKey(dateKey)) {
+    throw new Error("Invalid challenge date.");
+  }
+
   const user = await ensureStudent();
 
   const reference = doc(
@@ -43,7 +82,11 @@ export async function getStudentProgress() {
   snapshot.docs.forEach((document) => {
     const result = document.data();
 
-    if (result.completed === true) {
+    if (
+      result.uid === user.uid &&
+      result.completed === true &&
+      validateDateKey(result.dateKey)
+    ) {
       progress[result.dateKey] = {
         completed: true,
         score: result.score,
@@ -58,26 +101,13 @@ export async function getStudentProgress() {
 }
 
 export async function saveStudentResult(dateKey, scores) {
-  const user = await ensureStudent();
-
-  const values = [
-    scores.matching,
-    scores.gap,
-    scores.spelling,
-  ];
-
-  if (
-    values.some(
-      (value) =>
-        !Number.isInteger(value) ||
-        value < 0 ||
-        value > 5
-    ) ||
-    values.reduce((sum, value) => sum + value, 0) !==
-      scores.total
-  ) {
-    throw new Error("Invalid challenge score.");
+  if (!validateDateKey(dateKey)) {
+    throw new Error("Invalid challenge date.");
   }
+
+  validateScores(scores);
+
+  const user = await ensureStudent();
 
   const reference = doc(
     studentDb,
@@ -87,6 +117,7 @@ export async function saveStudentResult(dateKey, scores) {
 
   const previous = await getDoc(reference);
 
+  // A student cannot complete the same date twice.
   if (previous.exists()) {
     return previous.data();
   }
@@ -106,5 +137,11 @@ export async function saveStudentResult(dateKey, scores) {
 
   await setDoc(reference, result);
 
-  return result;
+  const saved = await getDoc(reference);
+
+  if (!saved.exists()) {
+    throw new Error("Your challenge result could not be saved.");
+  }
+
+  return saved.data();
 }

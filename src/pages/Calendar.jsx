@@ -15,7 +15,7 @@ import {
 import ChallengeCalendar from "../components/calendar/ChallengeCalendar";
 import DailyScoresChart from "../components/calendar/DailyScoresChart";
 import { formatFullDate } from "../utils/date";
-import { getProgress, getProgressStats } from "../utils/progress";
+import { getProgressStats } from "../utils/progress";
 
 
 import {
@@ -31,7 +31,9 @@ import { fromDateKey } from "../utils/date";
 
 export default function Calendar() {
   const [showScores, setShowScores] = useState(false);
-  const [progress, setProgress] = useState(getProgress);
+const [progress, setProgress] = useState({});
+const [progressLoading, setProgressLoading] = useState(true);
+const [progressError, setProgressError] = useState("");
 
 
 useEffect(() => {
@@ -39,6 +41,8 @@ useEffect(() => {
 
   async function loadProgress() {
     try {
+      setProgressError("");
+
       const savedProgress = await getStudentProgress();
 
       if (active) {
@@ -46,13 +50,23 @@ useEffect(() => {
       }
     } catch (error) {
       console.error("Unable to load Firebase progress:", error);
+
+      if (active) {
+        setProgressError(
+          "We couldn't load your saved progress. Please check your connection and try again."
+        );
+      }
+    } finally {
+      if (active) {
+        setProgressLoading(false);
+      }
     }
   }
 
-  loadProgress();
+  void loadProgress();
 
   function refresh() {
-    loadProgress();
+    void loadProgress();
   }
 
   window.addEventListener("oasys-progress-updated", refresh);
@@ -187,6 +201,21 @@ useEffect(() => {
             <DailyScoresChart progress={progress} />
           </div>
         )}
+
+        {progressLoading && (
+  <p className="mb-5 text-center font-semibold text-indigo-600">
+    Loading your saved progress...
+  </p>
+)}
+
+{progressError && (
+  <p
+    role="alert"
+    className="mb-5 rounded-xl bg-red-50 p-4 text-center font-semibold text-red-600"
+  >
+    {progressError}
+  </p>
+)}
 
         {/* Interactive calendar */}
         <div className="mx-auto max-w-3xl">

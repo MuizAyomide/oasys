@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
+import { useStudentAuth } from "../context/StudentAuthContext";
 
 
 import {
@@ -22,9 +23,7 @@ import SpellingGame from "../components/games/SpellingGame";
 
 import { getDailyWords } from "../services/wordService";
 import { fromDateKey } from "../utils/date";
-import {
-  saveChallengeResult,
-} from "../utils/progress";
+
 
 import {
   GAME_TYPES,
@@ -73,6 +72,7 @@ const gameMeta = [
 export default function Challenge() {
   const { date } = useParams();
   const navigate = useNavigate();
+  const { studentUser } = useStudentAuth();
 
   const [words, setWords] = useState([]);
   const [session, setSession] = useState(null);
@@ -97,6 +97,14 @@ export default function Challenge() {
       setWords([]);
       setSession(null);
 
+      if (!studentUser?.uid) {
+  if (active) {
+    setError("Please log in to access your challenge.");
+    setLoading(false);
+  }
+  return;
+}
+
       if (!isToday) {
         if (active) setLoading(false);
         return;
@@ -118,7 +126,13 @@ export default function Challenge() {
           throw new Error("Exactly five words are required.");
         }
         setWords(dailyWords);
-        setSession(getChallengeSession(date, dailyWords));
+        setSession(
+  getChallengeSession(
+    date,
+    dailyWords,
+    studentUser.uid
+  )
+);
       } catch (err) {
         if (active) {
           setError(err.message || "Unable to prepare the challenge.");
@@ -130,7 +144,7 @@ export default function Challenge() {
 
     void initialize();
     return () => { active = false; };
-  }, [date, isToday, retryKey]);
+    }, [date, isToday, retryKey, studentUser?.uid]);
 
   function updateSession(nextSession) {
     saveGameSession(nextSession);
@@ -237,9 +251,7 @@ async function finishChallenge() {
       throw new Error("The completed result was not found.");
     }
 
-    saveChallengeResult(date, saved.score, saved.gameScores);
-
-    clearGameSession(date);
+    clearGameSession(date, studentUser.uid);
 
     navigate(`/results/${date}`, {
       replace: true,

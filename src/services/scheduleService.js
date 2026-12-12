@@ -4,7 +4,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  deleteDoc,
   runTransaction,
   serverTimestamp,
 } from "firebase/firestore";

@@ -142,6 +142,8 @@ export function AuthProvider({ children }) {
   );
 }
 
+// Context hook is exported alongside its provider by design.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 

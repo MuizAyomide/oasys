@@ -238,7 +238,8 @@ export default function Results() {
           <h2 className="text-2xl font-black sm:text-3xl">Today's Adventure Is Complete!</h2>
           <p className="mx-auto mt-4 max-w-lg leading-relaxed text-indigo-100">
             You've practiced five vocabulary words across three challenges.
-            Your results are saved to Firebase for this browser's anonymous learner account.
+            Your results are saved securely to your student account.
+            You can log in again anytime to see your learning progress.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/calendar" className="flex items-center gap-2 rounded-full bg-white px-7 py-4 font-black text-indigo-700">
