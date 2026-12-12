@@ -14,6 +14,7 @@ const pageTitles = {
   "/admin/words": "Manage Words",
   "/admin/schedule": "Daily Schedule",
   "/admin/quizzes": "Manage Quiz",
+  "/admin/students": "Manage Students",
   "/admin/settings": "Settings",
 };
 

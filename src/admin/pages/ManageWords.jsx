@@ -62,7 +62,7 @@ export default function ManageWords() {
   }, []);
 
   useEffect(() => {
-    loadWords();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadWords();
   }, [loadWords]);
 
   const activeCount = words.filter(

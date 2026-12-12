@@ -103,6 +103,8 @@ export default function DailySchedule() {
     }
   }, []);
 
+
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     loadData();
   }, [loadData]);
@@ -113,6 +115,8 @@ export default function DailySchedule() {
     );
     setSearch("");
   }, [selectedDate, schedules]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
 
   function toggleWord(wordId) {
     if (saving || isLocked) return;

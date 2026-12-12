@@ -7,6 +7,7 @@ import {
   ListChecks,
   Settings,
   ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
 
@@ -32,6 +33,11 @@ const navigation = [
     path: "/admin/quizzes",
     icon: ListChecks,
   },
+  {
+  label: "Manage Students",
+  path: "/admin/students",
+  icon: Users,
+},
   {
     label: "Settings",
     path: "/admin/settings",

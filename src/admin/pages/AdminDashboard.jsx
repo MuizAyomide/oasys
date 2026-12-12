@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { getDashboardData } from "../../services/dashboardService";
-import { toDateKey, formatFullDate } from "../../utils/date";
+import { formatFullDate } from "../../utils/date";
 import { useAuth } from "../../context/AuthContext";
 import { getOasysDateKey } from "../../utils/challengeDate";
 
@@ -120,7 +120,7 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    loadDashboard();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadDashboard();
   }, [loadDashboard]);
 
   const totalWords = dashboard?.totalWords ?? null;

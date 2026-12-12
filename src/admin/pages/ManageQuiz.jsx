@@ -66,7 +66,7 @@ export default function ManageQuiz() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadData();
   }, [loadData]);
 
   const wordMap = useMemo(

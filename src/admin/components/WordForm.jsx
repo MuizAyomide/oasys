@@ -79,6 +79,8 @@ export default function WordForm({
 
   const editing = Boolean(initialData?.id);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
+  // This effect intentionally loads the selected record into the editable form.
   useEffect(() => {
     if (!initialData) {
       setForm({ ...emptyWord });
@@ -97,6 +99,7 @@ export default function WordForm({
       active: initialData.active !== false,
     });
   }, [initialData]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   function handleChange(event) {
     const { name, value } = event.target;
