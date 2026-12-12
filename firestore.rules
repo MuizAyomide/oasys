@@ -26,10 +26,10 @@ service cloud.firestore {
         ).data.active == true;
     }
 
-    function isAnonymousStudent() {
-      return signedIn()
-        && request.auth.token.firebase.sign_in_provider == "anonymous";
-    }
+    function isEmailStudent() {
+  return signedIn()
+    && request.auth.token.firebase.sign_in_provider == "password";
+}
 
     // ==========================================
     // 2. ADMIN AUTHORIZATION
@@ -44,6 +44,51 @@ service cloud.firestore {
 
       allow create, update, delete: if false;
     }
+
+
+    // ==========================================
+// STUDENT PROFILES
+// ==========================================
+
+match /users/{userId} {
+
+  // A student can read their own profile.
+  // Admins can read any student profile.
+  allow get: if isAdmin()
+    || (
+      isEmailStudent()
+      && request.auth.uid == userId
+    );
+
+  // Only admins can retrieve the full student list.
+  allow list: if isAdmin();
+
+  // Students can create only their own profile.
+  allow create: if isEmailStudent()
+    && request.auth.uid == userId
+    && request.resource.data.keys().hasAll([
+      "uid",
+      "displayName",
+      "email",
+      "createdAt",
+      "updatedAt"
+    ])
+    && request.resource.data.keys().hasOnly([
+      "uid",
+      "displayName",
+      "email",
+      "createdAt",
+      "updatedAt"
+    ])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.displayName is string
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+
+  // Only admins can modify or delete profiles.
+  allow update, delete: if isAdmin();
+}
 
     // ==========================================
     // 3. VOCABULARY VALIDATION
@@ -227,27 +272,26 @@ service cloud.firestore {
       // even before the result document exists.
       // Admins can retrieve any result.
       allow get: if isAdmin()
-        || (
-          isAnonymousStudent()
-          && resultId.matches(
-            request.auth.uid +
-            "_[0-9]{4}-[0-9]{2}-[0-9]{2}"
-          )
-        );
+      || (
+       isEmailStudent()
+      && resultId.matches(
+      "^" + request.auth.uid +
+      "_[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    )
+  );
 
       // Students can query only their own results.
       // The client query must filter by uid.
       // Admins can query all recorded completions.
       allow list: if isAdmin()
         || (
-          isAnonymousStudent()
+          isEmailStudent()
           && resource.data.uid == request.auth.uid
         );
 
       // Students can create a completed result,
       // but cannot overwrite an existing result.
-      allow create: if isAnonymousStudent()
-
+      allow create: if isEmailStudent()
         && request.resource.data.keys().hasAll([
           "uid",
           "dateKey",
@@ -322,8 +366,85 @@ service cloud.firestore {
 
         && request.resource.data.completedAt == request.time;
 
-      // Prevent client-side result modifications.
-      allow update, delete: if false;
+      // ==========================================
+// ADMIN SCORE MANAGEMENT
+// ==========================================
+
+// Admins can edit scores, but cannot change
+// the student's UID, challenge date or completion timestamp.
+allow update: if isAdmin()
+
+  && request.resource.data.keys().hasAll([
+    "uid",
+    "dateKey",
+    "completed",
+    "score",
+    "gameScores",
+    "completedAt"
+  ])
+
+  && request.resource.data.keys().hasOnly([
+    "uid",
+    "dateKey",
+    "completed",
+    "score",
+    "gameScores",
+    "completedAt"
+  ])
+
+  // Preserve the original student and challenge.
+  && request.resource.data.uid == resource.data.uid
+  && request.resource.data.dateKey == resource.data.dateKey
+  && request.resource.data.completed == resource.data.completed
+  && request.resource.data.completedAt == resource.data.completedAt
+
+  // Only score fields can be modified.
+  && request.resource.data.diff(resource.data)
+      .affectedKeys()
+      .hasOnly(["score", "gameScores"])
+
+  // Validate the overall score.
+  && request.resource.data.score is int
+  && request.resource.data.score >= 0
+  && request.resource.data.score <= 15
+
+  // Validate individual game scores.
+  && request.resource.data.gameScores is map
+
+  && request.resource.data.gameScores.keys().hasAll([
+    "matching",
+    "gap",
+    "spelling"
+  ])
+
+  && request.resource.data.gameScores.keys().hasOnly([
+    "matching",
+    "gap",
+    "spelling"
+  ])
+
+  && request.resource.data.gameScores.matching is int
+  && request.resource.data.gameScores.gap is int
+  && request.resource.data.gameScores.spelling is int
+
+  && request.resource.data.gameScores.matching >= 0
+  && request.resource.data.gameScores.matching <= 5
+
+  && request.resource.data.gameScores.gap >= 0
+  && request.resource.data.gameScores.gap <= 5
+
+  && request.resource.data.gameScores.spelling >= 0
+  && request.resource.data.gameScores.spelling <= 5
+
+  // Overall score must equal the three game scores.
+  && request.resource.data.score ==
+    request.resource.data.gameScores.matching +
+    request.resource.data.gameScores.gap +
+    request.resource.data.gameScores.spelling;
+
+
+// Only admins can delete completed challenge records.
+allow delete: if isAdmin();
     }
 
     // ==========================================
