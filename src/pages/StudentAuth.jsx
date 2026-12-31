@@ -140,7 +140,7 @@ export default function StudentAuth({ mode = "login" }) {
 
           <p className="mt-3 text-slate-500">
             {isRegister
-              ? "Join OASYS and begin your daily word adventure."
+              ? "Join MY WORDS AND NUMBERS and begin your daily word adventure."
               : "Log in to continue your vocabulary adventure."}
           </p>
 
@@ -270,7 +270,7 @@ export default function StudentAuth({ mode = "login" }) {
             </>
           ) : (
             <>
-              New to OASYS?{" "}
+              New to My Words And Numbers?{" "}
               <Link
                 to="/register"
                 className="font-black text-indigo-600 hover:underline"

@@ -62,7 +62,8 @@ export default function ManageWords() {
   }, []);
 
   useEffect(() => {
-    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadWords();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    
+    loadWords();
   }, [loadWords]);
 
   const activeCount = words.filter(
@@ -232,7 +233,7 @@ export default function ManageWords() {
           </h2>
 
           <p className="mt-3 text-slate-600">
-            Create, edit, search and organize OASYS vocabulary.
+            Create, edit, search and organize My Words And Numbers vocabulary.
           </p>
         </div>
 

@@ -66,7 +66,8 @@ export default function ManageQuiz() {
   }, []);
 
   useEffect(() => {
-    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadData();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    
+    loadData();
   }, [loadData]);
 
   const wordMap = useMemo(
@@ -211,7 +212,7 @@ export default function ManageQuiz() {
           </h2>
 
           <p className="mt-3 text-slate-600">
-            Create and manage questions linked to OASYS vocabulary.
+            Create and manage questions linked to My Words And Numbers vocabulary.
           </p>
         </div>
 

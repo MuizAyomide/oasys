@@ -376,7 +376,7 @@ async function finishChallenge() {
 
         <span className="flex items-center gap-2 font-black text-indigo-950">
           <Gamepad2 className="text-indigo-600" />
-          OASYS
+          My Words And Numbers
         </span>
       </header>
 

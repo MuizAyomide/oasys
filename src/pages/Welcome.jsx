@@ -57,10 +57,10 @@ export default function Welcome() {
                 A New Word Adventure Every Day!
               </div>
 
-              <h1 className="text-5xl font-black leading-tight tracking-tight text-indigo-950 sm:text-6xl lg:text-7xl">
+              <h1 className="text-5xl font-black leading-tight tracking-tight text-indigo-950 sm:text-7xl lg:text-7xl">
                 Welcome to
-                <span className="mt-3 block text-indigo-600">
-                  OASYS
+                <span className="mt-3 mb-3 block text-indigo-600">
+                  My Words And Numbers
                 </span>
                 <span className="mt-2 block text-3xl text-purple-600 sm:text-5xl">
                   FIVE WORDS CHALLENGE
@@ -195,7 +195,7 @@ export default function Welcome() {
       </main>
 
       <footer className="bg-indigo-950 px-5 py-8 text-center text-sm text-indigo-200">
-        OASYS FIVE WORDS CHALLENGE
+        MY WORDS AND NUMBERS WORDS CHALLENGE
         <span className="mt-2 block">
           Little steps. Lasting words.
         </span>

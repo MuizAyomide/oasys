@@ -120,7 +120,8 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadDashboard();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    
+    loadDashboard();
   }, [loadDashboard]);
 
   const totalWords = dashboard?.totalWords ?? null;
@@ -169,7 +170,7 @@ export default function AdminDashboard() {
         <div>
           <p className="mb-2 flex items-center gap-2 font-bold text-indigo-600">
             <Sparkles size={19} />
-            OASYS Administration
+            MY WORDS AND NUMBERS Administration
           </p>
 
           <h2 className="text-3xl font-black text-indigo-950">

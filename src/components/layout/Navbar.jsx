@@ -23,12 +23,12 @@ export default function Navbar() {
 
         <Link to="/" className="flex items-center gap-3">
           <div className="rounded-2xl bg-indigo-600 p-3 text-white shadow-md">
-            <p className="font-bold">OA</p>
+            <p className="font-bold">WN</p>
           </div>
 
           <div>
             <span className="block text-2xl font-black tracking-tight text-indigo-950">
-              OASYS
+              MY WORDS AND NUMBERS
             </span>
 
             <span className="block text-xs font-bold tracking-widest text-indigo-500">
@@ -76,7 +76,7 @@ export default function Navbar() {
                 to="/register"
                 className="rounded-full bg-indigo-600 px-5 py-3 font-bold text-white shadow-md hover:bg-indigo-700"
               >
-                Join OASYS
+                Sign In
               </Link>
             </>
           )}

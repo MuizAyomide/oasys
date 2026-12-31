@@ -85,7 +85,7 @@ export default function AdminLogin() {
         </div>
 
         <h1 className="text-center text-3xl font-black text-indigo-950">
-          OASYS Admin
+          My Words And Numbers Admin
         </h1>
 
         <p className="mt-3 text-center leading-relaxed text-slate-500">
@@ -182,7 +182,7 @@ export default function AdminLogin() {
             className="inline-flex items-center gap-2 font-bold text-indigo-600 hover:text-indigo-800"
           >
             <ArrowLeft size={18} />
-            Back to OASYS
+            Back to Home
           </Link>
         </div>
       </motion.div>

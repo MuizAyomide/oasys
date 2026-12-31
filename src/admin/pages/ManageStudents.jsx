@@ -327,7 +327,8 @@ export default function ManageStudents() {
   }, []);
 
   useEffect(() => {
-    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    loadStudents();
+    // Initial data fetch is intentionally triggered when this page mounts.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    
+    loadStudents();
   }, [loadStudents]);
 
   const filteredStudents = useMemo(() => {

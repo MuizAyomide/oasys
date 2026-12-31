@@ -253,7 +253,7 @@ export default function Results() {
 
         <div className="mt-10 text-center">
           <Link to="/" className="inline-flex items-center gap-2 font-bold text-indigo-600">
-            <ArrowLeft size={19} /> Back to OASYS
+            <ArrowLeft size={19} /> Back to My Words And Numbers
           </Link>
         </div>
         <div className="mt-8 flex items-center justify-center gap-2 text-sm font-bold text-indigo-500">

@@ -73,7 +73,7 @@ export default function AdminSidebar({
             </div>
 
             <div>
-              <h2 className="text-xl font-black">OASYS</h2>
+              <h2 className="text-xl font-black">My Words and Numbers</h2>
               <p className="text-xs font-bold text-indigo-300">
                 ADMIN PANEL
               </p>

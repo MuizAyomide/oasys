@@ -274,7 +274,7 @@ export default function DailySchedule() {
         </p>
 
         <p className="mt-2 text-sm font-semibold text-indigo-500">
-          Official OASYS time zone: Africa/Lagos
+          Official My Words And Numbers time zone: Africa/Lagos
         </p>
       </div>
 

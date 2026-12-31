@@ -117,7 +117,7 @@ useEffect(() => {
 
           <div className="flex items-center gap-2 font-black text-indigo-950">
             <Sparkles size={22} className="text-indigo-600" />
-            OASYS
+            MY WORDS AND NUMBERS
           </div>
         </div>
       </header>

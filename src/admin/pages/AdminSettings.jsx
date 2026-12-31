@@ -100,7 +100,7 @@ export default function AdminSettings() {
         </h2>
 
         <p className="mt-2 text-slate-600">
-          Manage your OASYS administrator account.
+          Manage your MY WORDS AND NUMBERS administrator account.
         </p>
       </div>
 

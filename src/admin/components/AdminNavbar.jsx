@@ -61,7 +61,7 @@ export default function AdminNavbar({ onOpenMenu }) {
 
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-indigo-500">
-              OASYS Administration
+              My Words And Numbers Administration
             </p>
 
             <h1 className="text-xl font-black text-indigo-950 sm:text-2xl">
